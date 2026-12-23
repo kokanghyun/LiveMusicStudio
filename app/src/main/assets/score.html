@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#faf8f2;color:#172033;font:14px sans-serif}#score{overflow:auto}#error{padding:8px}</style><script src="vexflow.js"></script></head><body><div id="error"></div><div id="score"></div><script>
+window.renderScore=function(data,tick){const root=document.getElementById('score'),err=document.getElementById('error');root.replaceChildren();err.textContent='';try{
+const V=window.VexFlow||window.Vex?.Flow;if(!V)throw Error('Notation engine unavailable');
+const bar=Math.floor(tick/16),width=Math.max(300,innerWidth-8),renderer=new V.Renderer(root,V.Renderer.Backends.SVG);renderer.resize(width,260);const ctx=renderer.getContext();
+const names=['c','c#','d','d#','e','f','f#','g','g#','a','a#','b'],dur={1:'16',2:'8',4:'q',8:'h',16:'w'};
+for(const bass of [false,true]){const clef=bass?'bass':'treble',stave=new V.Stave(4,bass?140:15,width-12);stave.addClef(clef).addTimeSignature('4/4').setContext(ctx).draw();
+const voices=[];for(const lane of data.filter(v=>v.bass===bass)){const tokens=lane.tokens.filter(n=>Math.floor(n.start/16)===bar);if(!tokens.length||tokens.every(n=>n.midi<0))continue;const notes=tokens.map(n=>{const rest=n.midi<0,key=rest?(bass?'d/3':'b/4'):names[n.midi%12]+'/'+(Math.floor(n.midi/12)-1);const note=new V.StaveNote({clef,keys:[key],duration:dur[n.duration]+(rest?'r':'')});if(!rest&&key.includes('#'))note.addModifier(new V.Accidental('#'),0);if(rest)note.setStyle({fillStyle:'transparent',strokeStyle:'transparent'});if(!rest&&tick>=n.start&&tick<n.start+n.duration)note.setStyle({fillStyle:'#2563eb',strokeStyle:'#2563eb'});return note;});voices.push(new V.Voice({num_beats:4,beat_value:4}).addTickables(notes));}
+if(!voices.length){const n=new V.StaveNote({clef,keys:[bass?'d/3':'b/4'],duration:'wr'});voices.push(new V.Voice({num_beats:4,beat_value:4}).addTickables([n]));}
+new V.Formatter().joinVoices(voices).format(voices,width-100);voices.forEach(v=>v.draw(ctx,stave));}
+}catch(e){err.textContent='악보 표시 오류: '+e.message;}};
+</script></body></html>
