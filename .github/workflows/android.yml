@@ -17,6 +17,11 @@ jobs:
           mkdir -p /tmp/pitch-test
           javac -d /tmp/pitch-test app/src/main/java/com/livemusicstudio/PolyPitch.java tests/PolyPitchSmoke.java
           java -cp /tmp/pitch-test PolyPitchSmoke
+      - name: Score regression
+        run: |
+          mkdir -p /tmp/score-test
+          javac -d /tmp/score-test app/src/main/java/com/livemusicstudio/{NoteEvent,ScoreQuantizer,ScoreVoices}.java tests/ScoreSmoke.java
+          java -cp /tmp/score-test ScoreSmoke
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
