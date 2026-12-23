@@ -12,6 +12,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Synthetic pitch regression
+        run: |
+          mkdir -p /tmp/pitch-test
+          javac -d /tmp/pitch-test app/src/main/java/com/livemusicstudio/PolyPitch.java tests/PolyPitchSmoke.java
+          java -cp /tmp/pitch-test PolyPitchSmoke
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
