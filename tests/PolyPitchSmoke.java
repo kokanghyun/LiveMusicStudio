@@ -1,0 +1,7 @@
+import com.livemusicstudio.PolyPitch;
+import java.util.Arrays;
+public class PolyPitchSmoke {
+ static float[] signal(int rate,int[] midi,double[] amps){float[] x=new float[rate/10];for(int i=0;i<x.length;i++)for(int j=0;j<midi.length;j++)x[i]+=amps[j]*Math.sin(2*Math.PI*440*Math.pow(2,(midi[j]-69)/12.0)*i/rate);return x;}
+ static void test(String name,int rate,int[] midi,double[] amps,int[] expected,boolean required){int[] got=PolyPitch.detect(signal(rate,midi,amps),rate);boolean ok=Arrays.equals(got,expected);System.out.println(name+" expected="+Arrays.toString(expected)+" got="+Arrays.toString(got)+" "+(ok?"PASS":"FAIL"));if(required&&!ok)throw new AssertionError(name);}
+ public static void main(String[] args){for(int rate:new int[]{16000,44100,48000}){test("silence",rate,new int[]{},new double[]{},new int[]{},true);test("A4",rate,new int[]{69},new double[]{.3},new int[]{69},true);test("C major",rate,new int[]{60,64,67},new double[]{.2,.2,.2},new int[]{60,64,67},true);test("harmonic",rate,new int[]{60,72},new double[]{.3,.1},new int[]{60},true);test("quiet octave chord",rate,new int[]{60,72},new double[]{.3,.1},new int[]{60,72},false);test("low semitone",rate,new int[]{36,37},new double[]{.2,.2},new int[]{36,37},false);}}
+}
