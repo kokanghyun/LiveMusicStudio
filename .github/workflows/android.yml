@@ -17,6 +17,13 @@ jobs:
           mkdir -p /tmp/pitch-test
           javac -d /tmp/pitch-test app/src/main/java/com/livemusicstudio/PolyPitch.java tests/PolyPitchSmoke.java
           java -cp /tmp/pitch-test PolyPitchSmoke
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare AI model
+        run: |
+          python -m pip install "basic-pitch==0.4.0" onnxruntime
+          python tools/prepare_model.py
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
